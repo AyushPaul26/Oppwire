@@ -19,7 +19,8 @@ type View = 'list' | 'table';
 
 export function Feed({ savedOnly }: { savedOnly?: boolean }) {
   const key = savedOnly ? 'saved' : 'feed';
-  const { all } = useVisiblePosts();
+  const { all, saved: visibleSaved } = useVisiblePosts();
+  const candidates = savedOnly ? visibleSaved : all;
   const { flags, postsLoading } = useStore();
   const skeleton = useDelayed(postsLoading);
   const [view, setView] = useState<View>(() => getSetting<View>(`view.${key}`, 'list'));
@@ -33,8 +34,7 @@ export function Feed({ savedOnly }: { savedOnly?: boolean }) {
 
   const posts = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return all.filter((p) => {
-      if (savedOnly && !flags[p.id]?.saved) return false;
+    return candidates.filter((p) => {
       if (saved && !flags[p.id]?.saved) return false;
       if (hasDeadline && !p.deadline) return false;
       if (src.length && !src.includes(p.source)) return false;
@@ -43,7 +43,7 @@ export function Feed({ savedOnly }: { savedOnly?: boolean }) {
       if (date.length && Date.now() - Date.parse(p.seenAt) > RANGE[date[0]]) return false;
       return !needle || `${p.author} ${p.title ?? ''} ${p.summary}`.toLowerCase().includes(needle);
     }).sort((a, b) => Date.parse(b.seenAt) - Date.parse(a.seenAt));
-  }, [all, flags, savedOnly, saved, hasDeadline, src, cat, prio, date, q]);
+  }, [candidates, flags, saved, hasDeadline, src, cat, prio, date, q]);
 
   useListIds(posts.map((p) => p.id));
   const filtered = !!q || src.length > 0 || cat.length > 0 || prio.length > 0 || date.length > 0 || hasDeadline || saved;

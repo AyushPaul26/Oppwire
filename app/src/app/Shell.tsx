@@ -44,7 +44,7 @@ export function Shell() {
 
   const { theme } = useTheme();
   const store = useStore();
-  const { all, open } = useVisiblePosts();
+  const { all, open, saved } = useVisiblePosts();
   const sel = useSelection();
   const act = usePostActions();
   const update = useUpdate();
@@ -104,7 +104,7 @@ export function Shell() {
         <nav className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`} aria-label="Main">
           <div className="sidebar__logo"><img src={collapsed ? symbol : theme === 'dark' ? logoDark : logoLight} alt="Oppwire" /></div>
           {NAV.map((n) => <NavItem key={n.route} icon={n.icon} label={n.label} collapsed={collapsed} active={route === n.route}
-            count={n.route === 'today' && needs ? needs : n.route === 'saved' ? Object.values(store.flags).filter((f) => f.saved).length || undefined : undefined} onClick={() => go(n.route)} />)}
+            count={n.route === 'today' && needs ? needs : n.route === 'saved' ? saved.length || undefined : undefined} onClick={() => go(n.route)} />)}
           <div className="sidebar__gap" />
           {NAV_LOWER.map((n) => <NavItem key={n.route} icon={n.icon} label={n.label} collapsed={collapsed} active={route === n.route} onClick={() => go(n.route)} />)}
         </nav>
