@@ -1,13 +1,15 @@
 import selectors from './youtube.selectors.json' with { type: 'json' };
 import { abs, first, makePost, outermost, readText } from './common.js';
 
+const ID_RE = /(?:[?&]v=|\/shorts\/)([\w-]{6,})/;
+
 export const extractor = {
   siteId: 'youtube',
   version: '1',
   findPostNodes: (root) => outermost([...root.querySelectorAll(selectors.postNode)]),
   parse(node) {
-    const link = [...node.querySelectorAll(selectors.link)].find((a) => new RegExp(selectors.idPattern).test(a.getAttribute('href') ?? ''));
-    const m = link?.getAttribute('href').match(new RegExp(selectors.idPattern));
+    const link = [...node.querySelectorAll(selectors.link)].find((a) => ID_RE.test(a.getAttribute('href') ?? ''));
+    const m = link?.getAttribute('href').match(ID_RE);
     if (!m) return null; // ads, shelves, channel cards
     const titleEl = first(node, selectors.title);
     const title = readText(titleEl) || titleEl?.getAttribute('title') || '';

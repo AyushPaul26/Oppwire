@@ -5,6 +5,7 @@ import { generateKeyPairSync, createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const manifestPath = new URL('../manifest.json', import.meta.url);
+// RSA is required: Chrome derives extension IDs from an RSA SPKI key and accepts no post-quantum algorithm here.
 const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const der = publicKey.export({ type: 'spki', format: 'der' });
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));

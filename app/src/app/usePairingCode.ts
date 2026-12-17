@@ -17,7 +17,7 @@ export function usePairingCode(active = true) {
     setError(null);
     try {
       if (mode === 'live') { const r = await backend.createPairingCode(); setCode(r.code); setExpires(Date.parse(r.expires_at)); }
-      else { setCode(String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0')); setExpires(Date.now() + PAIR_TOTAL * 1000); }
+      else { setCode(String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0')); setExpires(Date.now() + PAIR_TOTAL * 1000); }
     } catch (e) { setCode(''); setError((e as Error).message); }
   }, [mode]);
 

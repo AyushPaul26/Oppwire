@@ -1,18 +1,20 @@
 import selectors from './instagram.selectors.json' with { type: 'json' };
 import { abs, first, iso, makePost, outermost, readText } from './common.js';
 
+const PERMALINK_RE = /\/(?:p|reel)\/([\w-]+)/;
+const PROFILE_RE = /^\/[\w.]+\/(\?.*)?$/;
+
 export const extractor = {
   siteId: 'instagram',
   version: '2',
   findPostNodes: (root) => outermost([...root.querySelectorAll(selectors.postNode)]),
   parse(node) {
     const link = first(node, selectors.permalink);
-    const m = link?.getAttribute('href')?.match(new RegExp(selectors.permalinkPattern));
+    const m = link?.getAttribute('href')?.match(PERMALINK_RE);
     if (!m) return null; // sponsored units and suggestion carousels have no permalink
     // Posts have no <header>: the author is the first profile link with visible text (avatar links have none).
-    const profile = new RegExp(selectors.profilePattern);
     const author = [...node.querySelectorAll(selectors.authorLink)]
-      .find((l) => profile.test(l.getAttribute('href')) && l.textContent.trim()); // textContent skips img alt
+      .find((l) => PROFILE_RE.test(l.getAttribute('href')) && l.textContent.trim()); // textContent skips img alt
     const name = readText(author);
     // Instagram's class names are generated; the caption is reliably the longest text run that is not the name.
     const text = [...node.querySelectorAll(selectors.caption)]

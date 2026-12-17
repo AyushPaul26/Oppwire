@@ -17,6 +17,7 @@ from .fetch import MediaError
 MAX_SECONDS = 15 * 60
 MAX_BYTES = 200 * 1024 * 1024
 MODEL = "base"
+MODEL_REVISION = "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66"  # Systran/faster-whisper-base, pinned so a changed upstream repo is never fetched
 _POSTS = {
     "youtube.com": r"/watch$|/shorts/[\w-]+", "youtu.be": r"/[\w-]+", "instagram.com": r"/(p|reel)/[\w-]+",
     "linkedin.com": r"/feed/update/urn:li:activity:\d+", "x.com": r"/\w+/status/\d+", "twitter.com": r"/\w+/status/\d+",
@@ -83,7 +84,7 @@ def load_model():
     if _model is None:
         try:
             from faster_whisper import WhisperModel  # slow to import
-            _model = WhisperModel(MODEL, device="cpu", compute_type="int8")  # downloads the model the first time
+            _model = WhisperModel(MODEL, device="cpu", compute_type="int8", revision=MODEL_REVISION)  # downloads the model the first time
         except Exception as e:
             raise Unavailable(f"The speech model could not be loaded ({type(e).__name__}).") from None
     return _model
