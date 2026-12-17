@@ -3,6 +3,7 @@ name: Test
 on:
   # PRs only: a push to main after a squash merge reran the same 4-OS matrix for no new signal
   pull_request:
+    paths-ignore: ['landing/**']  # the site is checked by landing-pages.yml and Vercel, not the 4-OS matrix
   workflow_dispatch:
 
 permissions:
