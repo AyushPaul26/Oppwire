@@ -14,14 +14,21 @@ assert.equal((html.match(/<h1/g) ?? []).length, 1, 'expected one h1');
 // Every page: one h1, and every internal link and anchor points at something that was built.
 const pages = globSync('**/index.html', { cwd: 'dist' });
 assert(pages.length > 1, 'docs pages missing');
+const rawBase = (process.env.BASE || '/').replace(/\/+$/, '');
+const basePrefix = rawBase === '' || rawBase === '/' ? '' : (rawBase.startsWith('/') ? rawBase : `/${rawBase}`);
 for (const page of pages) {
   const doc = readFileSync(`dist/${page}`, 'utf8');
   assert.equal((doc.match(/<h1/g) ?? []).length, 1, `${page}: expected one h1`);
   assert(!doc.includes(String.fromCharCode(0x2014)), `${page}: em dash`);
   for (const [, link] of doc.matchAll(/<a\s[^>]*?href="([^"]+)"/g)) {
     if (/^[a-z]+:/.test(link)) continue;
-    const to = new URL(link, `http://x/${page.replace(/index\.html$/, '')}`);
-    let file = `dist${to.pathname}`;
+    const to = new URL(link, `http://x${basePrefix}/${page.replace(/index\.html$/, '')}`);
+    let relPath = to.pathname;
+    if (basePrefix) {
+      if (relPath === basePrefix) relPath = '/';
+      else if (relPath.startsWith(`${basePrefix}/`)) relPath = relPath.slice(basePrefix.length);
+    }
+    let file = `dist${relPath}`;
     if (file.endsWith('/')) file += 'index.html';
     assert(existsSync(file), `${page}: broken link ${link}`);
     if (to.hash) assert(readFileSync(file, 'utf8').includes(`id="${to.hash.slice(1)}"`), `${page}: broken anchor ${link}`);
